@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <title>BMAN73701 - Course Materials</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    a { color: #0066cc; }
+    li { margin: 12px 0; }
+  </style>
+</head>
+<body>
+  <h1>BMAN73701 - Course Materials</h1>
+  <p>Click a file below to download it.</p>
+  <ul id="files"><li>Loading files...</li></ul>
+
+  <script>
+    const owner = "ahmedkheiri";
+    const repo = "ahmedkheiri.github.io";
+    const folder = "materials/BMAN73701";
+
+    const api = `https://api.github.com/repos/${owner}/${repo}/contents/${folder}`;
+
+    fetch(api)
+      .then(response => {
+        if (!response.ok) throw new Error("Unable to load files");
+        return response.json();
+      })
+      .then(items => {
+        const list = document.getElementById("files");
+        list.innerHTML = "";
+
+        const files = items
+          .filter(item => item.type === "file"
+            && item.name !== "index.html")
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        if (!files.length) {
+          list.textContent = "No materials available yet.";
+          return;
+        }
+
+        files.forEach(file => {
+          const li = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = file.download_url;
+          link.textContent = file.name;
+          li.appendChild(link);
+          list.appendChild(li);
+        });
+      })
+      .catch(() => {
+        document.getElementById("files").textContent =
+          "Unable to load materials. Please try again later.";
+      });
+  </script>
+</body>
+</html>
